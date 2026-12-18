@@ -1,0 +1,138 @@
+name: 📐 Standard proposal (new TGS-N or change to existing)
+description: Propose a new TarelGo standard or a change to an existing TGS specification.
+title: "[spec]: "
+labels: ["standard-proposal", "triage"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Trails are data. Skills are signed. Doors are scoped. Webhooks are gated.**
+
+        Before filing, please check:
+        - [README.md](https://github.com/TarelGo/tarelgo-standards/blob/main/README.md) → **The standards**, **How it all composes**, **Non-goals**
+        - [GOVERNANCE.md](https://github.com/TarelGo/tarelgo-standards/blob/main/GOVERNANCE.md) → states, numbering, versioning
+        - Existing specs: `TRAIL.md`, `CONNECT.md`, `PROFILE.md`, `standards/TGS-4..6`
+        - `registry/formats.yaml` and `schemas/`
+
+        ⚠️ **Security issue?** Do **not** open a public issue — see [SECURITY.md](https://github.com/TarelGo/tarelgo-standards/blob/main/SECURITY.md).
+
+        Part of the **TarelGo** ecosystem — [tarelgo.com](https://tarelgo.com)
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of proposal
+      options:
+        - New standard (TGS-N)
+        - Change to an existing standard (non-breaking)
+        - Breaking change — new major version (tarelgo-*/2.0)
+        - Errata / clarification
+        - Registry / capability string addition
+        - Tooling / validator change
+    validations:
+      required: true
+
+  - type: input
+    id: tgs-id
+    attributes:
+      label: TGS ID (if existing)
+      description: Leave empty for a brand-new standard.
+      placeholder: "e.g. TGS-1, TGS-4 — or empty for a new one"
+
+  - type: input
+    id: format-tag
+    attributes:
+      label: Proposed format tag
+      description: Follow the `tarelgo-<name>/<major>.<minor>` pattern.
+      placeholder: "tarelgo-myformat/1.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: What problem does it solve, and why can't it be solved with the existing standards?
+      placeholder: "Real implementations need ... The current TRAIL/CONNECT cannot express ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: wire-format
+    attributes:
+      label: Wire format / normative draft
+      description: |
+        Describe the JSON shape (or wire contract). Use RFC 2119 keywords (MUST, MUST NOT, SHOULD, MAY).
+        Include field names, types, required/optional, and validation rules.
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: composition
+    attributes:
+      label: Composition with existing standards
+      description: |
+        How does it interact with TGS-1..6? Does it overlap? Could it be expressed as a
+        combination of existing formats instead of introducing a new one?
+      placeholder: "Composes with TRAIL via ...; no overlap with CONNECT because ..."
+
+  - type: textarea
+    id: example
+    attributes:
+      label: Example bundle / test vector (optional)
+      description: |
+        Paste a minimal example JSON. **Never include real secrets, tokens, or private keys.**
+      render: json
+
+  - type: textarea
+    id: conformance
+    attributes:
+      label: Conformance / validation
+      description: |
+        How can conformance be verified from this repository alone? Schema rules,
+        validator update, test vector, reference implementation, or a `validate.py` check.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: compatibility
+    attributes:
+      label: Backward compatibility
+      options:
+        - Fully compatible — no changes to existing specs
+        - Affects only the registry / capability strings
+        - Breaking — requires new major version (tarelgo-*/2.0)
+        - Not sure — open to maintainers' advice
+    validations:
+      required: true
+
+  - type: dropdown
+    id: data-only
+    attributes:
+      label: Distribution type
+      description: Every bundle in this collection is data-only.
+      options:
+        - Data only — JSON / markdown / JSON Schema
+        - Data + detached signature (like TGS-4 .tskill)
+        - Needs a wire protocol (explain — likely MCP territory, not a bundle)
+        - Not sure
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing specs, schemas, examples, and registry/formats.yaml first.
+          required: true
+        - label: This proposal is data-only (no executables, no embedded scripts, no opaque binary blobs).
+          required: true
+        - label: This proposal does not carry secrets, private keys, or credentials.
+          required: true
+        - label: I used RFC 2119 keywords (MUST / SHOULD / MAY) in the normative draft.
+          required: true
+        - label: I did not include real secrets, tokens, or private keys in examples or logs.
+          required: true

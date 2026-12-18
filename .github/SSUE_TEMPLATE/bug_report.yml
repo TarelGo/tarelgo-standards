@@ -1,0 +1,135 @@
+name: 🐛 Bug report (schema, spec, validator, tool)
+description: Report a defect in a JSON Schema, spec text, test vector, validator, or reference tool.
+title: "[bug]: "
+labels: ["bug", "triage"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Trails are data. Skills are signed. Doors are scoped. Webhooks are gated.**
+
+        Before filing, please check:
+        - [README.md](https://github.com/TarelGo/tarelgo-standards/blob/main/README.md) → **Validation**
+        - `validate.sh`, `validate.py`, and `tools/tskill_verify.py`
+        - Existing issues and discussions
+
+        ⚠️ **Security vulnerability?** Do **not** open a public issue — see [SECURITY.md](https://github.com/TarelGo/tarelgo-standards/blob/main/SECURITY.md).
+
+        Part of the **TarelGo** ecosystem — [tarelgo.com](https://tarelgo.com)
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Where did the problem happen?
+      options:
+        - JSON Schema (schemas/*.schema.json)
+        - Spec text (TRAIL.md / CONNECT.md / PROFILE.md / standards/TGS-4..6)
+        - Validator (validate.sh / validate.py)
+        - Reference tool (tools/tskill_verify.py, tools/tskill_sign.py)
+        - Test vectors (test-vectors/*)
+        - Examples (examples/*)
+        - Registry (registry/formats.yaml)
+        - Documentation / README
+        - Other / not sure
+    validations:
+      required: true
+
+  - type: input
+    id: tgs-id
+    attributes:
+      label: TGS ID (if applicable)
+      description: Which standard does the defect belong to?
+      placeholder: "e.g. TGS-1, TGS-4, TGS-6 — or leave empty if cross-cutting"
+
+  - type: input
+    id: format-tag
+    attributes:
+      label: Format tag (if applicable)
+      description: The format tag of the affected bundle.
+      placeholder: "e.g. tarelgo-trail/1.0, tarelgo-skill/1.0"
+
+  - type: input
+    id: version
+    attributes:
+      label: Collection version / commit
+      description: Release version from CHANGELOG.md or `git rev-parse --short HEAD`.
+      placeholder: "e.g. v1.1.0 (a1b2c3d)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Actual behavior, error messages, and which file/command was involved.
+      placeholder: "validate.py fails on examples/skill-pack/hello-tarelgo-v1.0.0.tskill with ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened according to the spec or schema?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: |
+        Minimal commands, schema path, example file, or test vector.
+        **Scrub secrets, tokens, and private keys before pasting.**
+      render: bash
+      placeholder: |
+        cd tarelgo-standards
+        ./validate.sh
+        # or
+        python3 validate.py
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output / error
+      description: |
+        Paste the exact output of validate.sh / validate.py / tskill_verify.py or the
+        schema validation error. **Scrub all secrets before pasting.**
+      render: text
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, jsonschema / pyyaml versions.
+      placeholder: "Ubuntu 22.04, Python 3.11, jsonschema 4.x, pyyaml 6.x"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - Low — cosmetic / docs / clarification
+        - Medium — valid bundle fails validation or vice versa
+        - High — validator/tool returns a wrong verdict (signature, schema, registry)
+        - Critical — signature bypass, HMAC bypass, scope escape, secret leakage
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues, specs, and validation output first.
+          required: true
+        - label: I removed all secrets, tokens, and private keys from logs and JSON.
+          required: true
+        - label: This is not a private security vulnerability (those go via SECURITY.md).
+          required: true

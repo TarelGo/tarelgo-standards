@@ -1,0 +1,32 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: 🔐 Report a security vulnerability (private)
+    url: https://github.com/TarelGo/tarelgo-standards/blob/main/SECURITY.md
+    about: |
+      Do NOT open a public issue for signature bypasses, HMAC failures, OAuth/PKCE scope escapes,
+      secret leakage, or data-only violations. Follow SECURITY.md and report privately.
+
+  - name: 📖 Read the standards
+    url: https://github.com/TarelGo/tarelgo-standards/blob/main/README.md
+    about: |
+      Six open standards in two waves: TRAIL, CONNECT, PROFILE, Skill Pack, Agent Door, Ingest.
+      Composition diagram, non-goals, validation commands.
+
+  - name: 🏛 Governance & versioning
+    url: https://github.com/TarelGo/tarelgo-standards/blob/main/GOVERNANCE.md
+    about: |
+      Standard states (draft → review → accepted → frozen → deprecated), TGS numbering,
+      format-tag versioning, and how a proposal advances.
+
+  - name: 🧪 Validation & reference tools
+    url: https://github.com/TarelGo/tarelgo-standards/tree/main/tools
+    about: |
+      validate.sh, validate.py, tskill_verify.py, tskill_sign.py, test vectors.
+      Run local checks before opening a PR.
+
+  - name: 🌐 TarelGo ecosystem
+    url: https://tarelgo.com
+    about: |
+      Trails are data. Skills are signed. Doors are scoped. Webhooks are gated.
+      Reference implementation: TarelGo AIA.
