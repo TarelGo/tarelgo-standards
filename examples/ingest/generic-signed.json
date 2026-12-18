@@ -1,0 +1,12 @@
+{
+  "_comment": "TGS-6 example delivery from a generic sender, signed with the TarelGo generic convention: header 'X-TarelGo-Ingest-Signature: sha256=<hex HMAC-SHA256(raw body, source key)>'. The door authenticates the delivery with the per-source bearer key; this signature authenticates the payload itself.",
+  "event": "order.paid",
+  "occurred_at": "2026-12-18T10:15:00Z",
+  "source": "shop-backend",
+  "data": {
+    "order_id": "SO-2026-0144",
+    "amount": 4900,
+    "currency": "EUR",
+    "items_n": 3
+  }
+}

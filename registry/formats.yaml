@@ -1,0 +1,102 @@
+# TarelGo Standards — machine-readable format registry.
+# Normative: updated in the same PR that changes a standard (see GOVERNANCE.md).
+schema: tarelgo-standards-registry/1.0
+updated: 2026-12-18
+steward: TarelGo Development
+url: https://github.com/TarelGo/tarelgo-standards
+
+formats:
+  # --- Wave 1 — data bundles ---------------------------------------------
+  - tag: tarelgo-trail/1.0
+    standard: TGS-1
+    kind: agent scenario as a directed graph (data, not code)
+    status: active
+    since: "2026-12-18"
+    carried_by: top-level JSON "format" field of the bundle
+    schemas: [schemas/trail.schema.json]
+    reference_implementation: tarelgo-aia >= 0.9.x (kernel action-tree validator + runners)
+
+  - tag: tarelgo-connect/1.0
+    standard: TGS-2
+    kind: provider-agnostic outbound service connection (secret NAMES, never secrets)
+    status: active
+    since: "2026-12-18"
+    carried_by: top-level JSON "format" field of the bundle
+    schemas: [schemas/connect.schema.json]
+    reference_implementation: tarelgo-aia >= 0.9.x (kernel Connects page, whitelist, quotas)
+
+  - tag: tarelgo-profile/1.0
+    standard: TGS-3
+    kind: compatibility profile (region, locale, active connects/adapters, fallback policy)
+    status: active
+    since: "2026-12-18"
+    carried_by: top-level JSON "format" field of the bundle
+    schemas: [schemas/profile.schema.json]
+    reference_implementation: tarelgo-aia >= 0.9.x (kernel region presets)
+
+  # --- Wave 2 — trust & doors --------------------------------------------
+  - tag: tarelgo-skill/1.0
+    standard: TGS-4
+    kind: signed skill bundle format (data-only)
+    status: active
+    since: "2026-12-18"
+    carried_by: SKILL.md front-matter "format:" key and signed manifest "format" field
+    schemas: [schemas/skill-front-matter.schema.json, schemas/skill-manifest.schema.json]
+    reference_implementation: tarelgo-aia >= 0.9.99 (aia/skills.py)
+
+  - tag: tarelgo-artifact/1.0
+    standard: TGS-4
+    kind: signed skill distribution artifact (.tskill, ZIP container)
+    status: active
+    since: "2026-12-18"
+    carried_by: artifact.json envelope "artifact_format" field
+    media_type: application/vnd.tarelgo.tskill (recommended; transport MAY use application/zip — receivers MUST NOT rely on the media type, the artifact self-identifies by content)
+    schemas: [schemas/artifact-envelope.schema.json]
+    reference_implementation: tarelgo-aia >= 0.9.99 (aia/skills.py export_skill / import_skill_bytes)
+
+  - tag: tarelgo-agent-door/1.0
+    standard: TGS-5
+    kind: external AI agent authentication and operation doors
+    status: active
+    since: "2026-12-18"
+    carried_by: discovery document "format" field at /.well-known/tarelgo-door.json
+    schemas: [schemas/agent-door-discovery.schema.json]
+    reference_implementation: tarelgo-aia >= 0.9.99 (aia/oauth.py, aia/web/routes_api.py, aia/web/routes_oauth.py)
+
+  - tag: tarelgo-ingest/1.0
+    standard: TGS-6
+    kind: inbound webhook door for platform events
+    status: active
+    since: "2026-12-18"
+    carried_by: door contract and response shapes (the door itself is stateless; handlers self-declare via plugin manifests)
+    schemas: [schemas/ingest-door.schema.json]
+    reference_implementation: tarelgo-aia >= 0.5.0 door, >= 0.9.99 brand (aia/web/routes_ingest.py)
+
+scope_catalogues:
+  tarelgo-agent-door/1.0:
+    standard: TGS-5
+    scopes:
+      tasks:submit: submit a real kernel task through the host guards
+      tasks:read: read runs of one task
+      approvals:read: list pending human-in-the-loop approvals
+      approvals:resolve: apply a human verdict to one approval
+      skills:read: list installed skill packs and read reviewed bodies
+      skills:install: import a signed tarelgo-artifact/1.0 file (lands quarantined unless the publisher key is pinned)
+      events:read: read the last entries of the host event log
+    policy: one scope maps to exactly one door; clients request nothing outside their registered subset; hosts MAY extend the catalogue with vendor-prefixed scopes (vendor:*).
+
+capability_registry:
+  standard: TGS-2 (CONNECT capabilities), TGS-1 (TRAIL op names)
+  notes: >
+    Capability strings (message.send, content.publish, places.search,
+    mail.list, ...) and TRAIL op names are registered in the kernel
+    capability registry of TarelGo AIA; new strings are proposed by a pull
+    request to the TarelGo AIA repository.
+
+media_types:
+  - media_type: application/vnd.tarelgo.tskill
+    standard: TGS-4
+    notes: signed skill distribution artifact; self-identifying by content
+  - media_type: application/vnd.tarelgo.skill-pack+json
+    standard: TGS-4
+    notes: reserved for the canonical manifest served standalone

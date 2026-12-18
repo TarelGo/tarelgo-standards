@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tarelgo.com/standards/schemas/ingest-door.schema.json",
+  "title": "TGS-6 ingest door response body",
+  "description": "Every response of a tarelgo-ingest/1.0 door carries this JSON shape. HTTP status carries the verdict (200 accepted, 403 bad key, 404 unknown source, 413 too large, 429 daily cap, 500 handler failure); the body repeats it in-band so thin clients never parse status codes. 'error' is always OPAQUE: it never echoes exception text, internal host names or secret fragments (CWE-209/CWE-497). A 500 response carries a correlation ref (8 hex chars) that the host logs server-side with the full failure detail.",
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "REQUIRED. true only for an accepted (200) delivery."
+    },
+    "detail": {
+      "description": "OPTIONAL. Present on success (200): whatever the source handler chose to report back (string or null in the reference implementation). Never present on failures that would echo internals."
+    },
+    "error": {
+      "type": "string",
+      "description": "OPTIONAL. Present on failures. One of the fixed shapes: \"unknown plugin\", \"bad key\", \"body too large (cap N bytes)\", \"daily ingest cap reached (N)\", \"plugin hook failed (ref xxxxxxxx)\". Nothing else — no stack traces, no paths, no host names."
+    }
+  },
+  "required": ["ok"],
+  "additionalProperties": false
+}

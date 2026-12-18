@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tarelgo.dev/schemas/trail.schema.json",
+  "title": "TarelGo Action Trail (tarelgo-trail/1.0)",
+  "description": "Provider-agnostic scenario graph: nodes and edges an AI-agent orchestrator can import, export and execute. The format tag makes a TarelGo bundle recognizable by people, tools and importers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "meta", "start", "nodes", "edges"],
+  "properties": {
+    "format": {
+      "const": "tarelgo-trail/1.0",
+      "description": "Bundle format tag. MUST be exactly tarelgo-trail/1.0."
+    },
+    "meta": {
+      "$ref": "#/$defs/meta"
+    },
+    "start": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,16}$",
+      "description": "Id of the start node. MUST match exactly one node id (semantic check)."
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": { "$ref": "#/$defs/node" },
+      "description": "Graph nodes. Ids MUST be unique and every node MUST be reachable from start (semantic checks)."
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": { "$ref": "#/$defs/edge" },
+      "description": "Directed edges. MAY be empty only when the trail consists of a single node."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "edges": { "maxItems": 0 } }, "required": ["edges"] },
+      "then": { "properties": { "nodes": { "maxItems": 1 } } },
+      "description": "An empty edge list is allowed only for a single-node trail."
+    }
+  ],
+  "$defs": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "roles", "permissions"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,31}$",
+          "description": "Lowercase-hyphen scenario name."
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "description": "Semantic version of the scenario, independent of the format tag."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": { "enum": ["AIKI", "AIA", "NEURO"] },
+          "description": "Kernel breeds involved: AIKI plans, AIA executes, NEURO learns."
+        },
+        "permissions": {
+          "$ref": "#/$defs/permissions"
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["network", "secrets", "fs", "approvals"],
+      "properties": {
+        "network": { "type": "boolean" },
+        "secrets": { "type": "boolean" },
+        "fs": { "type": "boolean" },
+        "approvals": { "type": "boolean" }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "params"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,16}$"
+        },
+        "type": {
+          "enum": ["action", "condition", "hitl", "transform", "end"]
+        },
+        "params": {
+          "type": "object",
+          "description": "Type-specific parameters; constrained per node type below."
+        },
+        "side_effect": {
+          "type": "boolean",
+          "default": false,
+          "description": "True when the node changes external state. A hitl node MUST precede it on every path from start (semantic check)."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "action" } }, "required": ["type"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_action" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "condition" } }, "required": ["type"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_condition" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "hitl" } }, "required": ["type"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_hitl" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "transform" } }, "required": ["type"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_transform" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "end" } }, "required": ["type"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_end" } } }
+        }
+      ]
+    },
+    "params_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "connect": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,31}$",
+          "description": "Id of a CONNECT bundle (tarelgo-connect/1.0)."
+        },
+        "op": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "method": {
+          "enum": ["GET", "POST", "PUT", "DELETE"]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["connect", "op"],
+          "properties": {
+            "op": {
+              "pattern": "^[a-z_]+\\.[a-z_]+$",
+              "description": "Capability-style operation name, e.g. places.search, from the kernel capability registry."
+            }
+          }
+        },
+        {
+          "required": ["op", "method", "url"],
+          "properties": {
+            "op": {
+              "const": "http_request"
+            }
+          }
+        }
+      ]
+    },
+    "params_condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["left", "op", "right"],
+      "properties": {
+        "left": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Left operand: a data path or literal."
+        },
+        "op": {
+          "enum": ["==", "!=", "contains", "regex", "gt", "lt"]
+        },
+        "right": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Right operand."
+        }
+      }
+    },
+    "params_hitl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["channel", "timeout_sec", "fail_safe"],
+      "properties": {
+        "channel": {
+          "enum": ["telegram", "discord", "email", "panel"]
+        },
+        "timeout_sec": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 86400
+        },
+        "fail_safe": {
+          "const": "reject",
+          "description": "On timeout or delivery failure the request is rejected."
+        }
+      }
+    },
+    "params_transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine", "expr"],
+      "properties": {
+        "engine": {
+          "enum": ["jsonpath", "jinja"]
+        },
+        "expr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Evaluated over data only, never code."
+        }
+      }
+    },
+    "params_end": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result"],
+      "properties": {
+        "result": {
+          "enum": ["ok", "fail"]
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "when"],
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,16}$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,16}$"
+        },
+        "when": {
+          "enum": ["then", "else", "xor", "default"]
+        }
+      }
+    }
+  }
+}

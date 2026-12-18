@@ -1,0 +1,12 @@
+{
+  "format": "tarelgo-profile/1.0",
+  "profile": "ru",
+  "locale": "ru-RU",
+  "timezone": "Europe/Moscow",
+  "currency": "RUB",
+  "connects": ["yandex-maps", "openstreetmap"],
+  "adapters": ["telegram-link", "max-adapter"],
+  "fallback_policy": "chain",
+  "version": "1.0.0",
+  "notes": "yandex-maps chains to openstreetmap under the chain policy; openstreetmap is the terminal entry of the chain and declares fallback: []. The openstreetmap connect file is not shipped in this illustrative subset."
+}

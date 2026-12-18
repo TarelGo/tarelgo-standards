@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tarelgo.com/standards/schemas/agent-door-discovery.schema.json",
+  "title": "TGS-5 agent-door discovery document",
+  "description": "Served (RECOMMENDED) at /.well-known/tarelgo-door.json. It lets an external agent learn, with one unauthenticated GET, which doors exist and whether the OAuth surface is standing. Unknown fields MUST be ignored by conforming clients (extensible).",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "tarelgo-agent-door/1.0",
+      "description": "REQUIRED. The standard the door speaks."
+    },
+    "server": {
+      "type": "string",
+      "minLength": 1,
+      "description": "REQUIRED. Product name of the host, e.g. \"tarelgo-aia\"."
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "REQUIRED. Host product version, e.g. \"0.9.99\"."
+    },
+    "oauth_enabled": {
+      "type": "boolean",
+      "description": "OPTIONAL. false (or absent) means the token endpoints are closed — a host may publish the discovery document while its doors are standing down."
+    },
+    "api_base": {
+      "type": "string",
+      "format": "uri",
+      "description": "OPTIONAL (present when the door stands). Base URL of the scoped API surface, e.g. https://host.example/api/v1."
+    },
+    "token_endpoint": {
+      "type": "string",
+      "format": "uri",
+      "description": "OPTIONAL. OAuth 2.1 token endpoint (authorization_code + PKCE, refresh_token grants)."
+    },
+    "revocation_endpoint": {
+      "type": "string",
+      "format": "uri",
+      "description": "OPTIONAL. RFC 7009 revocation endpoint."
+    },
+    "authorization": {
+      "enum": ["admin-consent", "public-authorize"],
+      "description": "OPTIONAL. How a grant starts. \"admin-consent\" (the TarelGo model): a HUMAN admin consents inside the host's admin surface — an external agent can never self-authorize. \"public-authorize\": the host exposes a public authorization endpoint."
+    },
+    "oob_code_uri": {
+      "const": "urn:ietf:wg:oauth:2.0:oob",
+      "description": "OPTIONAL. Present when the host supports out-of-band code delivery: the admin approves in the console and copies the code to the agent."
+    },
+    "scopes": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "OPTIONAL. Scope catalogue: scope name -> short description of the door it opens."
+    },
+    "skill_pack": {
+      "type": "string",
+      "description": "OPTIONAL. Skills API version the host provides (e.g. \"1.0\"), when it implements TGS-4."
+    },
+    "skills_format": {
+      "type": "string",
+      "description": "OPTIONAL. Bundle format tag the host accepts (e.g. \"tarelgo-skill/1.0\")."
+    },
+    "artifact_format": {
+      "type": "string",
+      "description": "OPTIONAL. Distribution format tag the host accepts (e.g. \"tarelgo-artifact/1.0\")."
+    },
+    "caps": {
+      "type": "object",
+      "description": "OPTIONAL. Published client caps so agents can pace themselves. Extensible.",
+      "properties": {
+        "access_ttl_min": { "type": "integer", "minimum": 1 },
+        "refresh_ttl_days": { "type": "integer", "minimum": 1 },
+        "max_tokens_day": { "type": "integer", "minimum": 1 },
+        "max_api_day": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": true
+    }
+  },
+  "required": ["format", "server", "version"],
+  "additionalProperties": true
+}

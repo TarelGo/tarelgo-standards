@@ -1,0 +1,75 @@
+{
+  "format": "tarelgo-trail/1.0",
+  "meta": {
+    "name": "discourse-post",
+    "version": "1.0.0",
+    "description": "Compose a forum post from draft data, request human approval on the panel channel, then publish it to a Discourse community.",
+    "roles": ["AIKI", "AIA"],
+    "permissions": {
+      "network": true,
+      "secrets": false,
+      "fs": false,
+      "approvals": true
+    }
+  },
+  "start": "compose",
+  "nodes": [
+    {
+      "id": "compose",
+      "type": "transform",
+      "params": {
+        "engine": "jinja",
+        "expr": "{{ draft.title }}\n\n{{ draft.body }}"
+      }
+    },
+    {
+      "id": "review",
+      "type": "hitl",
+      "params": {
+        "channel": "panel",
+        "timeout_sec": 3600,
+        "fail_safe": "reject"
+      }
+    },
+    {
+      "id": "gate",
+      "type": "condition",
+      "params": {
+        "left": "approval.decision",
+        "op": "==",
+        "right": "approve"
+      }
+    },
+    {
+      "id": "publish",
+      "type": "action",
+      "side_effect": true,
+      "params": {
+        "connect": "discourse",
+        "op": "content.publish",
+        "label": "Publish the approved post"
+      }
+    },
+    {
+      "id": "abort",
+      "type": "end",
+      "params": {
+        "result": "fail"
+      }
+    },
+    {
+      "id": "done",
+      "type": "end",
+      "params": {
+        "result": "ok"
+      }
+    }
+  ],
+  "edges": [
+    { "from": "compose", "to": "review", "when": "then" },
+    { "from": "review", "to": "gate", "when": "then" },
+    { "from": "gate", "to": "publish", "when": "then" },
+    { "from": "gate", "to": "abort", "when": "else" },
+    { "from": "publish", "to": "done", "when": "then" }
+  ]
+}

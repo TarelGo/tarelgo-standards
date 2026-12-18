@@ -1,0 +1,12 @@
+{
+  "format": "tarelgo-profile/1.0",
+  "profile": "global",
+  "locale": "en-US",
+  "timezone": "UTC",
+  "currency": "USD",
+  "connects": ["google-places"],
+  "adapters": [],
+  "fallback_policy": "degrade",
+  "version": "1.0.0",
+  "notes": "Region-free default profile. google-places may degrade to its declared openstreetmap fallback; every degradation is logged with a warning. The openstreetmap connect file is not shipped in this illustrative subset."
+}

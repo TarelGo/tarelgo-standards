@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tarelgo.com/standards/schemas/skill-front-matter.schema.json",
+  "title": "TGS-4 SKILL.md front-matter (as parsed)",
+  "description": "The YAML front-matter of a tarelgo-skill/1.0 SKILL.md, after YAML parsing. Unknown keys MUST be rejected by conforming hosts (additionalProperties: false) — a skill must say exactly what it is. Note: conforming hosts normalize publisher to lowercase and description to 300 characters before storing or signing; this schema describes the values AFTER normalization, which is exactly what the signed manifest carries.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "tarelgo-skill/1.0",
+      "description": "REQUIRED. The standard this bundle speaks. A missing or foreign tag is a hard rejection: the tag is what makes a TarelGo skill bundle recognizable."
+    },
+    "api": {
+      "type": "string",
+      "pattern": "^>=[0-9]+\\.[0-9]+$",
+      "description": "REQUIRED. Skills API constraint in the only supported form \">=major.minor\". The bundle installs only when its (major, minor) is not greater than the kernel's Skills API version."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$",
+      "description": "REQUIRED. Lowercase letters, digits, hyphens; 2-32 characters; unique per host instance."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "REQUIRED. Semantic version of this bundle (semver, three numeric parts)."
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "REQUIRED. Free label of the publisher. It carries NO trust by itself — trust comes from the pinned public KEY, never from the label."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "OPTIONAL (defaults to empty). Short human-readable summary; hosts clip to 300 characters."
+    },
+    "caps": {
+      "type": "object",
+      "description": "OPTIONAL (defaults to empty). What the skill will ASK agents to do. Display-only in 1.0: it feeds the admin review surface, it does not grant anything.",
+      "properties": {
+        "network": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Host names the skill's procedure will reference."
+        },
+        "actions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Kernel action names the skill's procedure will ask agents to run."
+        }
+      },
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "description": "OPTIONAL (defaults to runs_per_day 0). Kernel-enforced usage limits.",
+      "properties": {
+        "runs_per_day": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Maximum uses per UTC day; 0 means unlimited unless the host applies a stricter default. Enforced by the kernel at skill_use."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["format", "api", "name", "version", "publisher"],
+  "additionalProperties": false
+}

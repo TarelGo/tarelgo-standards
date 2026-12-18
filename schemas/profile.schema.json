@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tarelgo.dev/schemas/profile.schema.json",
+  "title": "TarelGo Compatibility Profile (tarelgo-profile/1.0)",
+  "description": "Region and environment compatibility profile: locale, timezone, currency, active connects and adapters, fallback policy. The format tag makes a TarelGo bundle recognizable by people, tools and importers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "profile", "locale", "timezone", "currency", "connects", "adapters", "fallback_policy", "version"],
+  "properties": {
+    "format": {
+      "const": "tarelgo-profile/1.0",
+      "description": "Bundle format tag. MUST be exactly tarelgo-profile/1.0."
+    },
+    "profile": {
+      "enum": ["global", "ru", "cn", "custom"]
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+      "description": "BCP-47 style locale, e.g. en-US, ru-RU, zh-CN."
+    },
+    "timezone": {
+      "type": "string",
+      "pattern": "^(UTC|[A-Za-z]+(/[A-Za-z0-9_+-]+)+)$",
+      "maxLength": 64,
+      "description": "IANA timezone name, e.g. UTC, Europe/Moscow, Asia/Shanghai."
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "minLength": 3,
+      "maxLength": 3,
+      "description": "ISO 4217 currency code, e.g. USD, RUB, CNY."
+    },
+    "connects": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "Id of an active CONNECT bundle registered in the orchestrator."
+      }
+    },
+    "adapters": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "Id of an active adapter plugin registered in the orchestrator."
+      }
+    },
+    "fallback_policy": {
+      "enum": ["strict", "degrade", "chain"]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version of this declaration, independent of the format tag."
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    }
+  }
+}

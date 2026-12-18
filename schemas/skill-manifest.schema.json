@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tarelgo.com/standards/schemas/skill-manifest.schema.json",
+  "title": "TGS-4 canonical signed manifest",
+  "description": "The canonical manifest of a tarelgo-skill/1.0 bundle — the exact byte sequence the detached Ed25519 signature covers. Serialization is fixed: UTF-8, JSON with sorted keys, no insignificant whitespace (separators ',' and ':'), non-ASCII characters kept as-is (never \\u-escaped). The 'files' mapping is relative POSIX paths to lowercase hex SHA-256 digests of the file contents.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "tarelgo-skill/1.0",
+      "description": "REQUIRED. Baked into every signed manifest so the signature itself vouches for the standard the bundle speaks."
+    },
+    "api": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "REQUIRED. The Skills API version the exporting kernel provides (e.g. \"1.0\") — stamped by the host, not copied from the bundle's \">=x.y\" constraint."
+    },
+    "skill": {
+      "type": "object",
+      "description": "The normalized front-matter (same object the host stores in its registry). The 'format' key is allowed here but not required — the manifest's top-level 'format' field already carries the tag.",
+      "properties": {
+        "format": { "const": "tarelgo-skill/1.0" },
+        "api": { "type": "string", "pattern": "^>=[0-9]+\\.[0-9]+$" },
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "publisher": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 300 },
+        "caps": {
+          "type": "object",
+          "properties": {
+            "network": { "type": "array", "items": { "type": "string" } },
+            "actions": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "runs_per_day": { "type": "integer", "minimum": 0, "maximum": 10000 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["api", "name", "version", "publisher"],
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "object",
+      "description": "Every file of the bundle, SKILL.md included: relative POSIX path -> lowercase hex SHA-256 of the file bytes.",
+      "propertyNames": {
+        "pattern": "^(?!/)(?!.*(^|/)\\.\\.?($|/))[A-Za-z0-9._/-]+$",
+        "description": "Relative POSIX path: no leading slash, no '.' or '..' segments, no drive letters."
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "minProperties": 1,
+      "required": ["SKILL.md"]
+    }
+  },
+  "required": ["format", "api", "skill", "files"],
+  "additionalProperties": false
+}

@@ -1,0 +1,10 @@
+{
+  "artifact_format": "tarelgo-artifact/1.0",
+  "exported_at": "2026-12-17T23:01:36Z",
+  "exported_by": "tskill_sign.py/1.0",
+  "manifest_sha256": "b534687a64ec99d80c463f165bbc09fe8b6c43af8bfdaa96ab901f917a055633",
+  "publisher": "tarelgo-examples",
+  "publisher_key_b64": "B0mPYBHWR+uQ5lA3Z6hkptH0GymDw5eE8Yz2jlY6j4c=",
+  "skill_format": "tarelgo-skill/1.0",
+  "skill_pack": "1.0"
+}

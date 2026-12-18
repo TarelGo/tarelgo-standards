@@ -1,0 +1,5 @@
+# Reference tools for TGS-4 (tarelgo-skill/1.0 + tarelgo-artifact/1.0).
+# - tskill_sign.py   needs pyyaml + cryptography
+# - tskill_verify.py needs cryptography
+pyyaml>=6.0
+cryptography>=42.0

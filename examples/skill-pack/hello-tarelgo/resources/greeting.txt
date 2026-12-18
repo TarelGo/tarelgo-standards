@@ -1,0 +1,4 @@
+Hello! This greeting arrived inside a tarelgo-skill/1.0 bundle —
+a signed TarelGo skill pack. The host kernel verified the signature
+before your agent ever read this line. Welcome to the agentic web,
+where skills are data and trust is cryptographic.

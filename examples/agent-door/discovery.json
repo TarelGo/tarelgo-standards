@@ -1,0 +1,29 @@
+{
+  "format": "tarelgo-agent-door/1.0",
+  "server": "tarelgo-aia",
+  "version": "0.9.99",
+  "oauth_enabled": true,
+  "api_base": "https://aia.example.com/api/v1",
+  "token_endpoint": "https://aia.example.com/api/oauth/token",
+  "revocation_endpoint": "https://aia.example.com/api/oauth/revoke",
+  "authorization": "admin-consent",
+  "oob_code_uri": "urn:ietf:wg:oauth:2.0:oob",
+  "scopes": {
+    "tasks:submit": "POST /api/v1/tasks — create a real kernel task (same guards as plugins)",
+    "tasks:read": "GET /api/v1/tasks/{id}/runs — read runs of one task",
+    "approvals:read": "GET /api/v1/approvals — list pending HITL approvals",
+    "approvals:resolve": "POST /api/v1/approvals/{id}/verdict — apply a human verdict (HITL transport)",
+    "skills:read": "GET /api/v1/skills — list installed skills and read reviewed bodies",
+    "skills:install": "POST /api/v1/skills/import — import a signed .tskill artifact (quarantined unless the publisher key is pinned)",
+    "events:read": "GET /api/v1/events — last event-bell entries"
+  },
+  "skill_pack": "1.0",
+  "skills_format": "tarelgo-skill/1.0",
+  "artifact_format": "tarelgo-artifact/1.0",
+  "caps": {
+    "access_ttl_min": 15,
+    "refresh_ttl_days": 14,
+    "max_tokens_day": 20,
+    "max_api_day": 300
+  }
+}

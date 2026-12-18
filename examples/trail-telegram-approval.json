@@ -1,0 +1,90 @@
+{
+  "format": "tarelgo-trail/1.0",
+  "meta": {
+    "name": "telegram-release-approval",
+    "version": "1.0.0",
+    "description": "Fetch the pending release status, ask a human on Telegram, and activate the release only after explicit approval.",
+    "roles": ["AIA", "NEURO"],
+    "permissions": {
+      "network": true,
+      "secrets": false,
+      "fs": false,
+      "approvals": true
+    }
+  },
+  "start": "fetch",
+  "nodes": [
+    {
+      "id": "fetch",
+      "type": "action",
+      "params": {
+        "op": "http_request",
+        "method": "GET",
+        "url": "https://api.example.com/v1/releases/pending",
+        "label": "Fetch pending release status"
+      }
+    },
+    {
+      "id": "needs_approval",
+      "type": "condition",
+      "params": {
+        "left": "body.pending",
+        "op": "==",
+        "right": "true"
+      }
+    },
+    {
+      "id": "ask_telegram",
+      "type": "hitl",
+      "params": {
+        "channel": "telegram",
+        "timeout_sec": 1800,
+        "fail_safe": "reject"
+      }
+    },
+    {
+      "id": "gate",
+      "type": "condition",
+      "params": {
+        "left": "approval.decision",
+        "op": "==",
+        "right": "approve"
+      }
+    },
+    {
+      "id": "activate",
+      "type": "action",
+      "side_effect": true,
+      "params": {
+        "op": "http_request",
+        "method": "POST",
+        "url": "https://api.example.com/v1/releases/activate",
+        "label": "Activate the approved release"
+      }
+    },
+    {
+      "id": "abort",
+      "type": "end",
+      "params": {
+        "result": "fail"
+      }
+    },
+    {
+      "id": "done",
+      "type": "end",
+      "params": {
+        "result": "ok"
+      }
+    }
+  ],
+  "edges": [
+    { "from": "fetch", "to": "needs_approval", "when": "then" },
+    { "from": "fetch", "to": "abort", "when": "default" },
+    { "from": "needs_approval", "to": "ask_telegram", "when": "then" },
+    { "from": "needs_approval", "to": "done", "when": "else" },
+    { "from": "ask_telegram", "to": "gate", "when": "then" },
+    { "from": "gate", "to": "activate", "when": "then" },
+    { "from": "gate", "to": "abort", "when": "else" },
+    { "from": "activate", "to": "done", "when": "then" }
+  ]
+}

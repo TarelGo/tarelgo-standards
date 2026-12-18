@@ -1,0 +1,38 @@
+{
+  "_comment": "TGS-6 door response bodies (the door schema ingest-door.schema.json validates every one). Status codes: 200 accepted, 403 bad key, 404 unknown source, 405 wrong method, 413 too large, 429 daily cap, 500 handler failure with correlation ref.",
+
+  "accepted_200": {
+    "ok": true,
+    "detail": "journal:1 queued notify_admin for 'GitHub push on TarelGo/demo'"
+  },
+
+  "bad_key_403": {
+    "ok": false,
+    "error": "bad key"
+  },
+
+  "unknown_source_404": {
+    "ok": false,
+    "error": "unknown plugin"
+  },
+
+  "wrong_method_405": {
+    "ok": false,
+    "error": "POST JSON (or any body) with the plugin's bearer key"
+  },
+
+  "too_large_413": {
+    "ok": false,
+    "error": "body too large (cap 65536 bytes)"
+  },
+
+  "daily_cap_429": {
+    "ok": false,
+    "error": "daily ingest cap reached (500)"
+  },
+
+  "handler_failed_500": {
+    "ok": false,
+    "error": "plugin hook failed (ref 4a1b2c3d)"
+  }
+}

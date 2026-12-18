@@ -1,0 +1,84 @@
+### TGS-5 agent-door flow — external AI agent operating a TarelGo AIA host
+### Run with a REST client (VS Code REST Client / IntelliJ HTTP client) or read
+### as a transcript. Host: https://aia.example.com (discovery served at
+### /.well-known/tarelgo-door.json). The example client below is a PUBLIC
+### PKCE client registered by the host admin.
+
+### 0. Discovery — one unauthenticated GET (clients SHOULD start here)
+GET https://aia.example.com/.well-known/tarelgo-door.json
+# 200 — the tarelgo-agent-door/1.0 document (see examples/agent-door/discovery.json)
+
+### 1. Start the authorization: the agent opens the admin consent page.
+### In the admin-consent model the URL is inside the hidden admin surface and
+### the HUMAN admin approves. The agent can never self-authorize; with the
+### out-of-band URI the admin copies the code back into the agent config.
+###
+###   GET {PANEL}/oauth/authorize
+###       ?client_id=cli_0f1e2d3c4b5a6987
+###       &redirect_uri=urn:ietf:wg:oauth:2.0:oob
+###       &scope=tasks:submit%20skills:read%20events:read
+###       &state=W-7f3a
+###       &code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+###       &code_challenge_method=S256
+###
+### The admin clicks Approve; the consent page shows the out-of-band code.
+### PKCE verifier for the challenge above:
+###   dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+
+### 2. Exchange the code for tokens (grant: authorization_code + PKCE)
+POST https://aia.example.com/api/oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code&code=OB-CODE-FROM-ADMIN&redirect_uri=urn:ietf:wg:oauth:2.0:oob&client_id=cli_0f1e2d3c4b5a6987&code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+
+# 200 {"access_token":"…","token_type":"Bearer","expires_in":900,
+#      "refresh_token":"…","scope":"events:read skills:read tasks:submit"}
+
+### 3. Handshake — who am I, what may I call (POST, not GET: naive crawlers
+### that never read a token get nothing worth reading)
+POST https://aia.example.com/api/v1/me
+Authorization: Bearer {{access_token}}
+
+# 200 {"ok":true,"client":"my-agent","client_id":"cli_0f1e2d3c4b5a6987",
+#      "scopes":["events:read","skills:read","tasks:submit"],
+#      "api":"tarelgo-aia 0.9.99","skill_pack":"1.0",
+#      "skills_format":"tarelgo-skill/1.0","artifact_format":"tarelgo-artifact/1.0"}
+
+### 4. Submit a real task through the kernel guards
+POST https://aia.example.com/api/v1/tasks
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "agent_id": 3,
+  "name": "Watch the release tracker",
+  "tree": {"op": "THEN", "steps": [{"act": "notify_admin", "params": {"message": "release tracker check"}}]}
+}
+# 200 {"ok":true,"task":"task #42 queued"} | 422 kernel-guard refusal (agent paused, tree invalid, …)
+
+### 5. Read a skill body and download its signed artifact (TGS-4)
+GET https://aia.example.com/api/v1/skills
+Authorization: Bearer {{access_token}}
+# 200 {"ok":true,"format":"tarelgo-skill/1.0","skill_pack":"1.0","artifact_format":"tarelgo-artifact/1.0","skills":[…]}
+
+GET https://aia.example.com/api/v1/skills/tarelgo-aia-remote/artifact
+Authorization: Bearer {{access_token}}
+# 200 application/zip — the signed tarelgo-artifact/1.0 (.tskill) file
+
+### 6. Rotate: refresh tokens rotate on EVERY use; presenting an
+### already-rotated token revokes the whole family (reuse detection)
+POST https://aia.example.com/api/oauth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=refresh_token&refresh_token={{refresh_token}}&client_id=cli_0f1e2d3c4b5a6987
+
+### 7. Stand down: revoke (RFC 7009) — 200 even when already invalid
+POST https://aia.example.com/api/oauth/revoke
+Content-Type: application/x-www-form-urlencoded
+
+token={{refresh_token}}&client_id=cli_0f1e2d3c4b5a6987
+
+### Error shapes (all opaque, RFC 6749 on the token endpoint, TGS-5 §6 on doors):
+### 401 {"ok":false,"error":"invalid_token"} + WWW-Authenticate: Bearer realm="TarelGo-AIA"
+### 403 {"ok":false,"error":"scope required: tasks:submit"}
+### 429 {"ok":false,"error":"daily api cap reached"}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tarelgo.com/standards/schemas/artifact-envelope.schema.json",
+  "title": "TGS-4 artifact.json envelope (tarelgo-artifact/1.0)",
+  "description": "The unsigned, informational envelope of a .tskill distribution artifact. It tells receivers who produced the artifact, which public key signed the manifest, and the manifest fingerprint (cross-checked on import as defense in depth). The envelope is NOT the trust anchor: trust comes from the receiver's pinned publisher keys (TGS-4 section 7). Unknown fields MUST be ignored by conforming receivers (extensible).",
+  "type": "object",
+  "properties": {
+    "artifact_format": {
+      "const": "tarelgo-artifact/1.0",
+      "description": "REQUIRED. The distribution format this file speaks. A missing or foreign tag is a hard rejection."
+    },
+    "skill_format": {
+      "const": "tarelgo-skill/1.0",
+      "description": "REQUIRED. The bundle format sealed inside this artifact."
+    },
+    "skill_pack": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "REQUIRED. The Skills API version the exporting kernel provides (e.g. \"1.0\")."
+    },
+    "exported_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "REQUIRED. Product/version string of the exporter, e.g. \"tarelgo-aia/0.9.99\"."
+    },
+    "exported_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "REQUIRED. Export timestamp, RFC 3339 UTC (e.g. 2026-12-18T10:00:00Z)."
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "REQUIRED. Must equal manifest.skill.publisher — cross-checked on import."
+    },
+    "publisher_key_b64": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9+/]{43}=$",
+      "description": "REQUIRED. The raw 32-byte Ed25519 public key of the publisher, standard base64 (44 characters ending '='). The detached signature in manifest.sig MUST verify against this key."
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "REQUIRED. SHA-256 (lowercase hex) of the exact manifest.json bytes — cross-checked on import."
+    }
+  },
+  "required": ["artifact_format", "skill_format", "skill_pack", "exported_by",
+               "exported_at", "publisher", "publisher_key_b64", "manifest_sha256"],
+  "additionalProperties": true
+}

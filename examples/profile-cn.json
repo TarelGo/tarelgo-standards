@@ -1,0 +1,12 @@
+{
+  "format": "tarelgo-profile/1.0",
+  "profile": "cn",
+  "locale": "zh-CN",
+  "timezone": "Asia/Shanghai",
+  "currency": "CNY",
+  "connects": ["amap-places", "wechat-pay"],
+  "adapters": ["wechat-adapter", "max-adapter"],
+  "fallback_policy": "degrade",
+  "version": "1.0.0",
+  "notes": "Illustrative subset: the amap-places and wechat-pay connect files are not shipped in this repository; every referenced id must exist in the orchestrator registry at load time."
+}

@@ -1,0 +1,23 @@
+{
+  "_comment": "TGS-6 example delivery: POST https://aia.example.com/ingest/github with 'Authorization: Bearer <source key>'. The body is the platform-native GitHub push payload — TGS-6 does not reshape platform formats; the source handler (plugins/tarelgo-github) verifies X-Hub-Signature-256 against the raw body and routes it.",
+  "ref": "refs/heads/main",
+  "before": "3e4d5f60718293a4b5c6d7e8f901112233445566",
+  "after": "9a8b7c6d5e4f30112233445566778899aabbccdd",
+  "repository": {
+    "id": 9001,
+    "full_name": "TarelGo/demo",
+    "default_branch": "main"
+  },
+  "pusher": { "name": "tarelgo-bot", "email": "bot@tarelgo.com" },
+  "commits": [
+    {
+      "id": "9a8b7c6d5e4f30112233445566778899aabbccdd",
+      "message": "feat: add release checklist to docs",
+      "modified": ["docs/RELEASE.md"]
+    }
+  ],
+  "headers_expected": {
+    "X-GitHub-Event": "push",
+    "X-Hub-Signature-256": "sha256=<hex hmac-sha256(raw body, webhook_secret)>"
+  }
+}

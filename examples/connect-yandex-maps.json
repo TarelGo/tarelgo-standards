@@ -1,0 +1,63 @@
+{
+  "format": "tarelgo-connect/1.0",
+  "id": "yandex-maps",
+  "name": "Yandex Maps Geocoder and Places",
+  "version": "1.0.0",
+  "provider": {
+    "name": "Yandex",
+    "type": "http"
+  },
+  "auth": {
+    "type": "api_key",
+    "refresh": false
+  },
+  "endpoint": {
+    "base_url": "https://geocode-maps.yandex.ru",
+    "timeout_sec": 10
+  },
+  "rate_limits": {
+    "rpm": 40,
+    "rpd": 1000,
+    "burst": 5
+  },
+  "capabilities": ["places.search"],
+  "fallback": [
+    {
+      "id": "openstreetmap",
+      "note": "Nominatim fallback when the daily quota is spent"
+    }
+  ],
+  "profile_tags": ["ru"],
+  "secret_refs": ["yandex_maps_api_key"],
+  "schema_in": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["query"],
+    "properties": {
+      "query": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "lang": { "type": "string", "maxLength": 8 },
+      "limit": { "type": "integer", "minimum": 1, "maximum": 50 }
+    }
+  },
+  "schema_out": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["results"],
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "lat", "lon"],
+          "properties": {
+            "name": { "type": "string" },
+            "address": { "type": "string" },
+            "lat": { "type": "number" },
+            "lon": { "type": "number" }
+          }
+        }
+      }
+    }
+  }
+}

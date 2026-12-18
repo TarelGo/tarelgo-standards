@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tarelgo.dev/schemas/connect.schema.json",
+  "title": "TarelGo Connect (tarelgo-connect/1.0)",
+  "description": "Provider-agnostic description of one outbound service connection: provider, auth method, endpoint, rate limits, capabilities and fallback chain. Carries secret names, never secret values. The format tag makes a TarelGo bundle recognizable by people, tools and importers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "id", "name", "version", "provider", "auth", "endpoint", "rate_limits", "capabilities"],
+  "properties": {
+    "format": {
+      "const": "tarelgo-connect/1.0",
+      "description": "Bundle format tag. MUST be exactly tarelgo-connect/1.0."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$",
+      "description": "Lowercase-hyphen connect id, referenced by trails and profiles."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version of this declaration, independent of the format tag."
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "type": {
+          "enum": ["http", "smtp", "sip", "blockchain", "mcp"]
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "refresh"],
+      "properties": {
+        "type": {
+          "enum": ["api_key", "oauth2", "token", "none"],
+          "description": "Declares HOW to authenticate; the credential itself lives in the orchestrator's secret store."
+        },
+        "scopes": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+        },
+        "refresh": {
+          "type": "boolean",
+          "description": "Whether the orchestrator rotates the credential."
+        }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base_url", "timeout_sec"],
+      "properties": {
+        "base_url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2048
+        },
+        "timeout_sec": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        }
+      }
+    },
+    "rate_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rpm", "rpd", "burst"],
+      "properties": {
+        "rpm": { "type": "integer", "minimum": 1 },
+        "rpd": { "type": "integer", "minimum": 1 },
+        "burst": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z_]+\\.[a-z_]+$",
+        "minLength": 3,
+        "maxLength": 64,
+        "description": "Capability string from the kernel capability registry, e.g. places.search."
+      }
+    },
+    "fallback": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "note"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,31}$",
+            "description": "Id of another connect. MUST NOT reference this connect itself; chains MUST be acyclic (semantic checks)."
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "profile_tags": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "enum": ["global", "ru", "cn"] }
+    },
+    "secret_refs": {
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]{1,32}$",
+        "description": "NAMES of secrets in the orchestrator's secret store, never values."
+      }
+    },
+    "schema_in": {
+      "$ref": "#/$defs/embedded_schema"
+    },
+    "schema_out": {
+      "$ref": "#/$defs/embedded_schema"
+    }
+  },
+  "$defs": {
+    "embedded_schema": {
+      "type": "object",
+      "description": "An embedded JSON Schema (Draft 2020-12) object describing the input or output of the connect's primary operation. Evaluated by the orchestrator, not by this schema."
+    }
+  }
+}
